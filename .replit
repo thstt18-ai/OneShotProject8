@@ -1,0 +1,116 @@
+modules = ["python-3.11", "web", "bash"]
+
+[nix]
+channel = "stable-25_05"
+packages = ["cargo", "geckodriver", "gitFull", "glibcLocales", "libiconv", "libxcrypt", "libyaml", "openssl", "pkg-config", "playwright-driver", "rustc"]
+
+[workflows]
+runButton = "TaskPay Production"
+
+[[workflows.workflow]]
+name = "AI Earning System v6.6"
+mode = "sequential"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "python3 main_v6.py"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "taskpay-system"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "taskpay-orchestrator"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "taskpay-v8"
+
+[[workflows.workflow]]
+name = "taskpay-system"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python -m uvicorn web_panel.app:app --host 0.0.0.0 --port 5000"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow]]
+name = "taskpay-orchestrator"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python main_taskpay.py & python -m uvicorn web_panel.app:app --host 0.0.0.0 --port 5000"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow]]
+name = "Full System"
+author = 49483895
+mode = "parallel"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python main_taskpay.py"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python -m dashboard.app --port 8080"
+
+[[workflows.workflow]]
+name = "TaskPay System"
+author = 49483895
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python main_taskpay.py"
+
+[[workflows.workflow]]
+name = "taskpay-v8"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python main_production.py"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow]]
+name = "TaskPay Production"
+author = 49485632
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python main_taskpay.py"
+
+[deployment]
+run = ["sh", "-c", "python3 main_v6.py"]
+deploymentTarget = "cloudrun"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[agent]
+expertMode = true
